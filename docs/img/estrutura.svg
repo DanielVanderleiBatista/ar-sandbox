@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="720" height="430" fill="#ffffff"/>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <!-- piso -->
+  <line x1="40" y1="380" x2="690" y2="380" stroke="#999" stroke-width="2"/>
+  <text x="44" y="400" fill="#888" font-size="12">piso</text>
+
+  <!-- cones de projeção e leitura -->
+  <polygon points="277,100 205,230 345,230" fill="#f4a261" fill-opacity="0.18" stroke="#e76f51" stroke-dasharray="5,4"/>
+  <polygon points="275,150 205,230 345,230" fill="#4895ef" fill-opacity="0.15" stroke="#4361ee" stroke-dasharray="3,3"/>
+
+  <!-- haste -->
+  <rect x="166" y="80" width="8" height="300" fill="#6c757d"/>
+  <rect x="166" y="76" width="140" height="8" fill="#6c757d"/>
+  <rect x="166" y="138" width="110" height="6" fill="#6c757d"/>
+
+  <!-- projetor -->
+  <rect x="252" y="84" width="50" height="18" rx="3" fill="#343a40"/>
+  <circle cx="277" cy="102" r="4" fill="#f4a261"/>
+
+  <!-- kinect -->
+  <rect x="255" y="144" width="42" height="9" rx="3" fill="#212529"/>
+  <circle cx="268" cy="149" r="2" fill="#4895ef"/>
+  <circle cx="284" cy="149" r="2" fill="#4895ef"/>
+
+  <!-- caixa de areia -->
+  <rect x="200" y="226" width="150" height="34" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+  <path d="M203,240 C225,228 245,226 262,238 C278,224 300,222 318,236 C330,232 340,236 347,240 L347,257 L203,257 Z" fill="#e9c46a"/>
+  <path d="M250,240 C258,232 268,232 275,238" fill="none" stroke="#2a9d8f" stroke-width="2"/>
+  <!-- pés -->
+  <rect x="208" y="260" width="7" height="120" fill="#6c757d"/>
+  <rect x="335" y="260" width="7" height="120" fill="#6c757d"/>
+  <rect x="208" y="330" width="134" height="5" fill="#6c757d"/>
+
+  <!-- computador -->
+  <rect x="440" y="290" width="150" height="7" fill="#c97b4a"/>
+  <rect x="448" y="297" width="7" height="83" fill="#c97b4a"/>
+  <rect x="575" y="297" width="7" height="83" fill="#c97b4a"/>
+  <rect x="460" y="245" width="62" height="40" rx="2" fill="#212529"/>
+  <rect x="464" y="249" width="54" height="32" fill="#52b788"/>
+  <rect x="487" y="285" width="8" height="5" fill="#212529"/>
+  <rect x="540" y="240" width="32" height="50" rx="2" fill="#343a40"/>
+
+  <!-- cotas -->
+  <line x1="140" y1="80" x2="140" y2="380" stroke="#555" marker-start="url(#seta)" marker-end="url(#seta)"/>
+  <text x="134" y="235" fill="#333" text-anchor="end">2 m</text>
+  <line x1="372" y1="226" x2="372" y2="380" stroke="#555" marker-start="url(#seta)" marker-end="url(#seta)"/>
+  <text x="378" y="310" fill="#333">~1 m</text>
+  <line x1="200" y1="212" x2="350" y2="212" stroke="#555" marker-start="url(#seta)" marker-end="url(#seta)"/>
+  <text x="275" y="206" fill="#333" text-anchor="middle">1,00 m</text>
+
+  <!-- rótulos -->
+  <line x1="302" y1="92" x2="400" y2="70" stroke="#999"/>
+  <text x="404" y="66" fill="#222" font-weight="600">Projetor Epson</text>
+  <text x="404" y="82" fill="#666" font-size="12">olhando para baixo, centralizado na caixa</text>
+
+  <line x1="297" y1="148" x2="400" y2="140" stroke="#999"/>
+  <text x="404" y="138" fill="#222" font-weight="600">Kinect (Xbox 360)</text>
+  <text x="404" y="154" fill="#666" font-size="12">abaixo do projetor, no meio da caixa</text>
+
+  <line x1="350" y1="244" x2="404" y2="200" stroke="#999"/>
+  <text x="408" y="196" fill="#222" font-weight="600">Caixa de areia</text>
+  <text x="408" y="212" fill="#666" font-size="12">1,00 x 0,75 x 0,20 m</text>
+
+  <text x="515" y="232" fill="#222" font-weight="600" text-anchor="middle">PC: Ryzen + GTX 1660</text>
+
+  <text x="40" y="30" fill="#222" font-size="16" font-weight="700">Estrutura da AR Sandbox (vista lateral)</text>
+  <rect x="470" y="22" width="12" height="10" fill="#f4a261" fill-opacity="0.5" stroke="#e76f51"/>
+  <text x="488" y="31" fill="#555" font-size="12">projeção</text>
+  <rect x="560" y="22" width="12" height="10" fill="#4895ef" fill-opacity="0.4" stroke="#4361ee"/>
+  <text x="578" y="31" fill="#555" font-size="12">leitura do sensor</text>
+</svg>
