@@ -39,7 +39,7 @@ O Kinect fica acima da caixa medindo a distância até cada ponto da areia. O SA
 | ![Planalto](docs/img/05-planalto.jpg) | ![Ilhas](docs/img/03-ilhas.jpg) |
 | Planalto com transição de altitude | Arquipélago |
 | ![Encosta](docs/img/06-encosta-curvas.jpg) | ![Primeiros testes](docs/img/07-primeiros-testes.jpg) |
-| Curvas de nível na encosta | Primeiros testes, ainda com a calibração sendo ajustada |
+| Encosta com curvas de nível | Primeiros testes da calibração |
 
 ## Hardware
 
