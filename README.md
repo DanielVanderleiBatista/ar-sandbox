@@ -47,7 +47,7 @@ O Kinect fica acima da caixa medindo a distância até cada ponto da areia. O SA
 
 | Item | Uso |
 |---|---|
-| Computador com processador AMD Ryzen e placa de vídeo **NVIDIA GTX 1660** | Roda o SARndbox (a simulação de água exige GPU) |
+| Computador desktop com placa de vídeo **NVIDIA GTX 1660** | Roda o SARndbox (a simulação de água exige GPU) |
 | Kinect (Xbox 360) + fonte adaptadora | Sensor de profundidade que lê o relevo |
 | Projetor **Epson** | Projeta o mapa sobre a areia |
 | Estrutura de **2 metros** de altura | Segura projetor e Kinect alinhados acima da caixa, com o Kinect no meio da caixa logo abaixo do projetor |
