@@ -11,7 +11,7 @@ Os alunos moldam montanhas, vales e lagos com as mãos e veem na hora como aquil
 - Montagem da estrutura física: caixa de areia, haste para projetor e sensor, computador dedicado
 - Instalação do **Linux Mint**, do framework **Vrui** e do **SARndbox 2.8**
 - Integração do **Kinect** (sensor de profundidade) com o **projetor**
-- **Calibração** do sensor e do projetor, a parte mais difícil: cerca de **3 meses** de ajustes até a projeção bater certinho com o relevo da areia
+- **Calibração** do sensor e do projetoR: ajustes até a projeção bater exatamente com o relevo da areia
 - Ajuste fino de distância, altura e alinhamento entre Kinect, projetor e caixa
 
 O passo a passo da calibração, com os problemas mais comuns e como resolver, está em [docs/calibracao.md](docs/calibracao.md).
