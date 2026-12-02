@@ -9,7 +9,7 @@
     <Image x:Name="Tela" Stretch="Fill"/>
     <Border x:Name="Aviso" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0"
             Background="#CC000000" CornerRadius="10" Padding="18,10">
-      <TextBlock Foreground="White" FontSize="16" Text="Esc ou clique duplo para parar a projeção"/>
+      <TextBlock Foreground="White" FontSize="16" x:Name="AvisoTxt" Text="Esc para parar a projeção"/>
     </Border>
   </Grid>
 </Window>

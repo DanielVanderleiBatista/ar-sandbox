@@ -1,8 +1,24 @@
 <Window x:Class="ArSandbox.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="AR Sandbox, painel" Width="1000" Height="640"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}" Closing="Window_Closing">
+        Title="AR Sandbox, painel" Width="1100" Height="760"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}"
+        Closing="Window_Closing" KeyDown="Window_KeyDown">
+  <Window.Resources>
+    <Style x:Key="Ferramenta" TargetType="ToggleButton">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Margin" Value="0,0,6,6"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#DDE3E8"/>
+      <Style.Triggers>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter Property="Background" Value="#0066CC"/>
+          <Setter Property="Foreground" Value="White"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+
   <DockPanel>
     <Border DockPanel.Dock="Top" Background="{StaticResource Azul}" Padding="16,10">
       <DockPanel>
@@ -11,36 +27,67 @@
       </DockPanel>
     </Border>
 
-    <StackPanel DockPanel.Dock="Left" Width="280" Margin="16">
-      <TextBlock Text="Sensor" FontWeight="SemiBold" Margin="0,0,0,4"/>
-      <ComboBox x:Name="Fonte" Height="32">
-        <ComboBoxItem Content="Simulado"/>
-        <ComboBoxItem Content="Kinect"/>
-      </ComboBox>
+    <ScrollViewer DockPanel.Dock="Left" Width="300" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="16">
+        <TextBlock Text="Sensor" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <ComboBox x:Name="Fonte" Height="32" SelectionChanged="Fonte_Changed">
+          <ComboBoxItem Content="Simulado (moldar com o mouse)"/>
+          <ComboBoxItem Content="Kinect"/>
+        </ComboBox>
 
-      <TextBlock Text="Monitor do projetor" FontWeight="SemiBold" Margin="0,14,0,4"/>
-      <ComboBox x:Name="MonitorBox" Height="32"/>
+        <TextBlock Text="Monitor do projetor" FontWeight="SemiBold" Margin="0,14,0,4"/>
+        <ComboBox x:Name="MonitorBox" Height="32"/>
 
-      <TextBlock Margin="0,14,0,4"><Run Text="Distância até o fundo da caixa (mm): " FontWeight="SemiBold"/><Run x:Name="FundoTxt"/></TextBlock>
-      <Slider x:Name="Fundo" Minimum="600" Maximum="2000" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
+        <StackPanel x:Name="PainelKinect">
+          <TextBlock Margin="0,14,0,4"><Run Text="Distância até o fundo da caixa (mm): " FontWeight="SemiBold"/><Run x:Name="FundoTxt"/></TextBlock>
+          <Slider x:Name="Fundo" Minimum="600" Maximum="2000" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
+          <TextBlock Margin="0,10,0,4"><Run Text="Altura útil de areia (mm): " FontWeight="SemiBold"/><Run x:Name="FaixaTxt"/></TextBlock>
+          <Slider x:Name="Faixa" Minimum="50" Maximum="400" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
+        </StackPanel>
 
-      <TextBlock Margin="0,10,0,4"><Run Text="Altura útil de areia (mm): " FontWeight="SemiBold"/><Run x:Name="FaixaTxt"/></TextBlock>
-      <Slider x:Name="Faixa" Minimum="50" Maximum="400" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
+        <TextBlock Margin="0,14,0,4"><Run Text="Nível da água: " FontWeight="SemiBold"/><Run x:Name="AguaTxt"/></TextBlock>
+        <Slider x:Name="Agua" Minimum="0" Maximum="90" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
+        <CheckBox x:Name="Curvas" Content="Curvas de nível" Margin="0,8,0,0" Checked="Ajuste_Changed" Unchecked="Ajuste_Changed"/>
 
-      <TextBlock Margin="0,10,0,4"><Run Text="Nível da água: " FontWeight="SemiBold"/><Run x:Name="AguaTxt"/></TextBlock>
-      <Slider x:Name="Agua" Minimum="0" Maximum="90" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
+        <StackPanel x:Name="PainelSim" Margin="0,8,0,0">
+          <TextBlock Text="Ferramenta" FontWeight="SemiBold" Margin="0,10,0,6"/>
+          <WrapPanel>
+            <ToggleButton x:Name="TElevar" Content="Elevar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click" IsChecked="True"/>
+            <ToggleButton x:Name="TCavar" Content="Cavar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
+            <ToggleButton x:Name="TAlisar" Content="Alisar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
+            <ToggleButton x:Name="TChuva" Content="Chuva" Width="252" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
+          </WrapPanel>
+          <TextBlock Margin="0,6,0,4"><Run Text="Tamanho da mão: " FontWeight="SemiBold"/><Run x:Name="MaoTxt"/></TextBlock>
+          <Slider x:Name="Mao" Minimum="4" Maximum="40" Value="14" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
+          <TextBlock Margin="0,6,0,4"><Run Text="Força: " FontWeight="SemiBold"/><Run x:Name="ForcaTxt"/></TextBlock>
+          <Slider x:Name="Forca" Minimum="1" Maximum="10" Value="5" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
+          <CheckBox x:Name="Erosao" Content="Erosão (chuva)" IsChecked="True" Margin="0,8,0,0" Checked="Ajuste_Changed" Unchecked="Ajuste_Changed"/>
+          <Button Content="Drenar água da chuva" Click="Drenar_Click" Margin="0,8,0,0" Padding="6"/>
 
-      <CheckBox x:Name="Curvas" Content="Curvas de nível" Margin="0,10,0,0" Checked="Ajuste_Changed" Unchecked="Ajuste_Changed"/>
+          <TextBlock Text="Relevos prontos" FontWeight="SemiBold" Margin="0,12,0,6"/>
+          <UniformGrid Columns="2">
+            <Button Content="Plano" Margin="0,0,6,6" Padding="6" Click="Preset_Click"/>
+            <Button Content="Montanha" Margin="0,0,6,6" Padding="6" Click="Preset_Click"/>
+            <Button Content="Ilhas" Margin="0,0,6,6" Padding="6" Click="Preset_Click"/>
+            <Button Content="Vale" Margin="0,0,6,6" Padding="6" Click="Preset_Click"/>
+            <Button Content="Desfazer" Margin="0,0,6,6" Padding="6" Click="Desfazer_Click"/>
+            <Button Content="Refazer" Margin="0,0,6,6" Padding="6" Click="Refazer_Click"/>
+          </UniformGrid>
+        </StackPanel>
 
-      <Button x:Name="Iniciar" Content="Iniciar projeção" Click="Iniciar_Click" Margin="0,18,0,0" Padding="10" FontWeight="Bold" Foreground="White" Background="{StaticResource Azul}" BorderThickness="0"/>
-      <Button x:Name="Parar" Content="Parar" Click="Parar_Click" Margin="0,8,0,0" Padding="8" IsEnabled="False"/>
-      <TextBlock x:Name="Status" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource Texto}"/>
-    </StackPanel>
+        <Button x:Name="Iniciar" Content="Iniciar projeção" Click="Iniciar_Click" Margin="0,16,0,0" Padding="10" FontWeight="Bold" Foreground="White" Background="{StaticResource Azul}" BorderThickness="0"/>
+        <Button x:Name="Parar" Content="Parar" Click="Parar_Click" Margin="0,8,0,0" Padding="8" IsEnabled="False"/>
+        <TextBlock x:Name="Status" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource Texto}"/>
+      </StackPanel>
+    </ScrollViewer>
 
     <Border Margin="0,16,16,16" Background="#2B2116" CornerRadius="10" Padding="8">
       <Grid>
-        <Image x:Name="Previa" Stretch="Uniform"/>
+        <Image x:Name="Previa" Stretch="Uniform" Cursor="Cross"
+               MouseDown="Area_MouseDown" MouseMove="Area_MouseMove" MouseUp="Area_MouseUp" MouseLeave="Area_MouseLeave"/>
         <TextBlock x:Name="PreviaVazia" Text="A prévia aparece aqui quando a projeção começar." Foreground="#CCC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock x:Name="Dica" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6" Foreground="#DDD" FontSize="12"
+                   Text="Arraste para moldar. Botão direito cava. Com Chuva, passe o cursor sobre a areia."/>
       </Grid>
     </Border>
   </DockPanel>

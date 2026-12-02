@@ -18,6 +18,8 @@ namespace ArSandbox.Render
 
         private readonly float[] _height;     // 0..1 suavizado
         private readonly float[] _tmp;
+        private readonly float[] _water;
+        private double _time;
         public int BlurRadius { get; set; } = 3;
         private readonly float[][] _history;
         private int _histPos, _histCount;
@@ -34,6 +36,7 @@ namespace ArSandbox.Render
             Height = height;
             _height = new float[width * height];
             _tmp = new float[width * height];
+            _water = new float[width * height];
             _history = new float[10][];
             for (int i = 0; i < _history.Length; i++) _history[i] = new float[width * height];
         }
@@ -99,10 +102,30 @@ namespace ArSandbox.Render
             }
         }
 
+        /// <summary>Copia relevo e água do simulador (grade menor), interpolando para a resolução da imagem.</summary>
+        public void SetFromSimulation(float[] h, float[] w, int sw, int sh)
+        {
+            for (int py = 0; py < Height; py++)
+            {
+                double gy = Math.Min(sh - 1.001, Math.Max(0, (py + 0.5) * sh / Height - 0.5));
+                int y0 = (int)gy; double fy = gy - y0;
+                for (int px = 0; px < Width; px++)
+                {
+                    double gx = Math.Min(sw - 1.001, Math.Max(0, (px + 0.5) * sw / Width - 0.5));
+                    int x0 = (int)gx; double fx = gx - x0;
+                    int i = y0 * sw + x0;
+                    int o = py * Width + px;
+                    _height[o] = (float)((h[i] * (1 - fx) + h[i + 1] * fx) * (1 - fy) + (h[i + sw] * (1 - fx) + h[i + sw + 1] * fx) * fy);
+                    _water[o] = (float)((w[i] * (1 - fx) + w[i + 1] * fx) * (1 - fy) + (w[i + sw] * (1 - fx) + w[i + sw + 1] * fx) * fy);
+                }
+            }
+        }
+
         /// <summary>Desenha no buffer BGRA (Width*Height*4 bytes).</summary>
         public void Render(byte[] bgra)
         {
             double w = WaterLevel;
+            _time += 0.06;
             for (int y = 0; y < Height; y++)
             {
                 for (int x = 0; x < Width; x++)
@@ -120,6 +143,16 @@ namespace ArSandbox.Render
                     {
                         double t = w >= 1 ? 1 : (h - w) / (1 - w);
                         Color(0.34 + t * 0.66, out r, out g, out b);
+                    }
+
+                    double ww = _water[i];
+                    if (ww > 0.002 && h >= w)
+                    {
+                        double a = Math.Min(0.85, 0.35 + ww * 25);
+                        double sh2 = 0.85 + 0.15 * Math.Sin(x * 0.105 + y * 0.085 + _time);
+                        r = r * (1 - a) + 40 * a * sh2;
+                        g = g * (1 - a) + 120 * a * sh2;
+                        b = b * (1 - a) + 235 * a * sh2;
                     }
 
                     double hx = _height[y * Width + Math.Min(x + 2, Width - 1)] - _height[y * Width + Math.Max(x - 2, 0)];

@@ -64,9 +64,12 @@ namespace ArSandbox
             if (e.Key == Key.Escape) { e.Handled = true; Close(); }
         }
 
+        /// <summary>No simulador o clique é usado para moldar, então o clique duplo não fecha.</summary>
+        public bool FecharComCliqueDuplo { get; set; } = true;
+
         private void Window_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            Close();
+            if (FecharComCliqueDuplo) Close();
         }
     }
 }

@@ -2,7 +2,7 @@
 ; Gera ArSandbox-Setup.exe com atalho na área de trabalho e desinstalador.
 
 #define AppName "AR Sandbox"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 #define AppExe "ArSandbox.exe"
 #define BuildDir "..\ArSandbox\bin\Release\net48"
 

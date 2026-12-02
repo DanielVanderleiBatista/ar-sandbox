@@ -9,7 +9,7 @@ Versão nativa da caixa de areia para Windows, escrita do zero em C# (WPF, .NET 
 | # | Etapa | Situação |
 |---|---|---|
 | 1 | Login, leitura do Kinect (ou modo simulado), cores por altitude, curvas de nível e projeção em tela cheia | ✅ código pronto, falta testar no Kinect |
-| 2 | Chuva com a mão, água escorrendo e erosão (como no [simulador](../simulador/)) | Planejada |
+| 2 | Simulador interativo (moldar com o mouse, chuva, água e erosão). Chuva com a mão no Kinect fica para depois | ✅ simulador pronto |
 | 3 | Assistente de calibração: cantos da caixa e alinhamento com o projetor | Planejada |
 | 4 | Instalador `.exe` com atalho, gerado automaticamente pelo GitHub Actions | ✅ pronto |
 
