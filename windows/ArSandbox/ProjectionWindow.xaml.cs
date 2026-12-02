@@ -1,7 +1,9 @@
+using System;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
 namespace ArSandbox
@@ -11,7 +13,7 @@ namespace ArSandbox
     {
         public WriteableBitmap Bitmap { get; }
 
-        public ProjectionWindow(int width, int height, int screenIndex)
+        public ProjectionWindow(int width, int height, int screenIndex, Window owner)
         {
             InitializeComponent();
             Bitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Bgra32, null);
@@ -22,7 +24,7 @@ namespace ArSandbox
             var b = screen.Bounds;
 
             // Converte pixels físicos em unidades do WPF (considera escala do Windows)
-            var source = PresentationSource.FromVisual(Application.Current.MainWindow);
+            var source = PresentationSource.FromVisual(owner);
             double sx = source?.CompositionTarget.TransformFromDevice.M11 ?? 1;
             double sy = source?.CompositionTarget.TransformFromDevice.M22 ?? 1;
 
@@ -31,7 +33,18 @@ namespace ArSandbox
             Top = b.Top * sy;
             Width = b.Width * sx;
             Height = b.Height * sy;
-            Topmost = true;
+
+            // No mesmo monitor do painel: não fica "sempre por cima" e aparece na barra de tarefas,
+            // assim Alt+Tab volta para o painel. Em monitor separado (projetor): fica por cima.
+            var ownerScreen = Forms.Screen.FromHandle(new System.Windows.Interop.WindowInteropHelper(owner).Handle);
+            bool sameScreen = ownerScreen.DeviceName == screen.DeviceName;
+            Topmost = !sameScreen;
+            ShowInTaskbar = sameScreen;
+
+            // Aviso some depois de 4 segundos
+            var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+            t.Tick += (s, e) => { Aviso.Visibility = Visibility.Collapsed; t.Stop(); };
+            t.Start();
         }
 
         public void Update(byte[] bgra)
@@ -39,9 +52,21 @@ namespace ArSandbox
             Bitmap.WritePixels(new Int32Rect(0, 0, Bitmap.PixelWidth, Bitmap.PixelHeight), bgra, Bitmap.PixelWidth * 4, 0);
         }
 
-        private void Window_KeyDown(object sender, KeyEventArgs e)
+        private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            if (e.Key == Key.Escape) Close();
+            Activate();
+            Focus();
+            Keyboard.Focus(this);
+        }
+
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape) { e.Handled = true; Close(); }
+        }
+
+        private void Window_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            Close();
         }
     }
 }

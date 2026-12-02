@@ -96,7 +96,7 @@ namespace ArSandbox
                 Previa.Source = _preview;
                 PreviaVazia.Visibility = Visibility.Collapsed;
 
-                _projection = new ProjectionWindow(_source.Width, _source.Height, _settings.ProjectorScreen);
+                _projection = new ProjectionWindow(_source.Width, _source.Height, _settings.ProjectorScreen, this);
                 _projection.Closed += (s2, e2) => { _projection = null; Parar_Click(this, null); };
                 _projection.Show();
 
