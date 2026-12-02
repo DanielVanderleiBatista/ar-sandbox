@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Sandbox Simulador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático e brincalhão, como uma aula de geografia com as mãos na areia
+   IDEA: a caixa de areia real, vista de cima, com o projetor pintando o relevo
+   PICTURE: o próprio terreno interativo ocupa a tela depois do login
+   COLOUR and TYPE: azul #0066CC do login original, fundo claro #f6f7f7, Noto Sans
+   LAYOUT: login em duas metades (igual ao repositório), depois barra de ferramentas + terreno */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f7,#0f1720);--ink:light-dark(#3a3e42,#e6edf3);--card:light-dark(#fff,#18232f);--line:light-dark(#dde3e8,#2a3947);--blue:#0066CC}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans',system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+.hide{display:none!important}
+
+.main-login{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.left-login,.right-login{width:50%;min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px}
+.left-login h1{color:var(--ink);font-size:clamp(28px,3.4vw,44px);line-height:1.1;text-wrap:balance;margin:0 0 20px;text-align:center}
+.left-login img{width:min(92%,620px)}
+.card-login{width:min(100%,380px);display:flex;flex-direction:column;align-items:center;gap:16px;padding:34px 30px;background:var(--blue);border-radius:20px;box-shadow:0 10px 40px #03020259}
+.card-login h2{color:#fff;margin:0;font-weight:800;font-size:22px}
+.textfield{width:100%;display:flex;flex-direction:column}
+.textfield label{color:azure;margin-bottom:8px}
+.textfield input{width:100%;border:none;border-radius:10px;padding:15px;background:hsla(190,88%,14%,.61);font-size:16px;color:azure;box-shadow:0 10px 40px #0066CC;outline:none}
+.textfield input:focus{box-shadow:0 0 0 3px #bfe3ff}
+.textfield input::placeholder{color:#cfe6ff}
+.btn-login{width:55%;min-height:44px;padding:10px 0;border:none;border-radius:8px;text-transform:uppercase;font-weight:800;letter-spacing:3px;color:#082542;background:#f5f8f8;cursor:pointer;box-shadow:0 10px 40px -12px #06868680}
+.btn-login:focus-visible{outline:3px solid #bfe3ff}
+.err{color:#ffe2e2;font-size:14px;min-height:20px;margin:0}
+.note{color:#d6ebff;font-size:13px;margin:0;text-align:center}
+
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(3vw,14px);background:var(--blue);color:#fff}
+header b{font-size:18px}header .sp{flex:1}
+header button{background:#ffffff22;color:#fff;border:1px solid #ffffff55;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;padding:16px max(3vw,14px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;align-self:start}
+.panel h3{margin:0;font-size:14px;font-weight:600;color:light-dark(#5b6670,#9fb0c0)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.drain{min-height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;cursor:pointer;font-size:14px}
+.tools button,.presets button,.row button{min-height:44px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;cursor:pointer;font-size:14px}
+.tools button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+label.sl{display:flex;flex-direction:column;gap:4px;font-size:14px}
+label.sl span{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:28px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px}
+.legend{display:flex;height:12px;border-radius:6px;overflow:hidden}
+.legend+div{display:flex;justify-content:space-between;font-size:12px;color:light-dark(#5b6670,#9fb0c0)}
+.stage{position:relative;background:#2b2116;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 6px #6b4b2a}
+canvas{display:block;width:100%;height:auto;border-radius:6px;cursor:crosshair;touch-action:none}
+.tip{font-size:13px;color:light-dark(#5b6670,#9fb0c0);margin:8px 2px 0}
+.row{display:flex;gap:6px}.row button{flex:1}
+@media(max-width:800px){.app{grid-template-columns:1fr}.panel{order:2}}
+@media(max-width:700px){.main-login{flex-direction:column}.left-login,.right-login{width:100%;min-height:auto}.left-login img{width:70%}}
+</style>
+</head>
+<body>
+
+<section id="login" class="main-login">
+  <div class="left-login">
+    <h1>Construa o futuro<br>Modelando o conhecimento!</h1>
+    <img src="education.svg" alt="Ilustração de educação">
+  </div>
+  <div class="right-login">
+    <form class="card-login" id="form">
+      <h2>AR Sandbox</h2>
+      <div class="textfield"><label for="user">Usuário</label><input id="user" placeholder="Usuário" autocomplete="username"></div>
+      <div class="textfield"><label for="pass">Senha</label><input id="pass" type="password" placeholder="Senha" autocomplete="current-password"></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn-login" type="submit">Login</button>
+      <p class="note">Login demonstrativo, qualquer usuário e senha entram. Nada é enviado nem salvo.</p>
+    </form>
+  </div>
+</section>
+
+<section id="sim" class="hide">
+  <header><b>AR Sandbox, simulador</b><span class="sp"></span><span id="hello"></span><button id="out" type="button">Sair</button></header>
+  <div class="app">
+    <aside class="panel">
+      <h3>Ferramenta</h3>
+      <div class="tools" role="group" aria-label="Ferramenta">
+        <button type="button" data-t="add" aria-pressed="true">Elevar</button>
+        <button type="button" data-t="dig" aria-pressed="false">Cavar</button>
+        <button type="button" data-t="smooth" aria-pressed="false">Alisar</button>
+        <button type="button" data-t="rain" aria-pressed="false" style="grid-column:span 3">Chuva</button>
+      </div>
+      <label class="sl"><span>Tamanho da mão <output id="bsO">14</output></span><input id="bs" type="range" min="4" max="40" step="1" value="14"></label>
+      <label class="sl"><span>Força <output id="stO">5</output></span><input id="st" type="range" min="1" max="10" step="1" value="5"></label>
+      <h3>Água</h3>
+      <label class="sl"><span>Nível da água <output id="wlO">30%</output></span><input id="wl" type="range" min="0" max="90" step="1" value="30"></label>
+      <label class="chk"><input id="cl" type="checkbox" checked> Curvas de nível</label>
+      <label class="chk"><input id="rain" type="checkbox"> Chuva geral (sobe o nível do mar)</label>
+      <label class="chk"><input id="ero" type="checkbox" checked> Erosão (chuva)</label>
+      <button type="button" class="drain" id="drain">Drenar água da chuva</button>
+      <h3>Relevos prontos</h3>
+      <div class="presets">
+        <button type="button" data-p="flat">Plano</button>
+        <button type="button" data-p="mount">Montanha</button>
+        <button type="button" data-p="islands">Ilhas</button>
+        <button type="button" data-p="valley">Vale</button>
+      </div>
+      <div class="row"><button type="button" id="undo">Desfazer</button><button type="button" id="redo">Refazer</button></div>
+      <div>
+        <div class="legend" id="leg"></div>
+        <div><span>fundo</span><span>água</span><span>praia</span><span>pico</span></div>
+      </div>
+    </aside>
+    <div>
+      <div class="stage"><canvas id="cv" width="960" height="720" aria-label="Caixa de areia virtual"></canvas></div>
+      <p class="tip">Arraste para moldar a areia. Botão direito ou Shift cava. Com a ferramenta Chuva, passe o cursor sobre a areia, como a mão acima do Kinect, e a chuva cai ali e escorre morro abaixo.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const GW=240,GH=180,CELL=4,PW=GW*CELL,PH=GH*CELL;
+const S=new Float32Array(PW*PH),SW=new Float32Array(PW*PH);
+let terrainDirty=false,H=new Float32Array(GW*GH),Wt=new Float32Array(GW*GH),Wn=new Float32Array(GW*GH),hover=null,tool='add',undo=[],redo=[],rainOn=false;
+const cv=$('cv'),ctx=cv.getContext('2d'),img=ctx.createImageData(GW*CELL,GH*CELL);
+
+const stops=[[0,[10,30,90]],[.28,[40,110,200]],[.34,[230,215,160]],[.45,[90,170,70]],[.62,[40,120,50]],[.78,[130,95,60]],[.9,[150,150,150]],[1,[250,250,250]]];
+function landColor(t){for(let i=1;i<stops.length;i++){if(t<=stops[i][0]){const[a,ca]=stops[i-1],[b,cb]=stops[i],k=(t-a)/(b-a);return ca.map((c,j)=>c+(cb[j]-c)*k)}}return stops[stops.length-1][1]}
+$('leg').innerHTML=stops.map(s=>`<div style="flex:1;background:rgb(${s[1].join(',')})"></div>`).join('');
+
+function wl(){return +$('wl').value/100}
+function draw(){
+  const w=wl(),lines=$('cl').checked,d=img.data;
+  for(let py=0;py<PH;py++){const gy=Math.min(GH-1.001,Math.max(0,(py+.5)/CELL-.5)),y0=gy|0,fy=gy-y0;
+    for(let px=0;px<PW;px++){const gx=Math.min(GW-1.001,Math.max(0,(px+.5)/CELL-.5)),x0=gx|0,fx=gx-x0,i=y0*GW+x0;
+      S[py*PW+px]=(H[i]*(1-fx)+H[i+1]*fx)*(1-fy)+(H[i+GW]*(1-fx)+H[i+GW+1]*fx)*fy;SW[py*PW+px]=(Wt[i]*(1-fx)+Wt[i+1]*fx)*(1-fy)+(Wt[i+GW]*(1-fx)+Wt[i+GW+1]*fx)*fy}}
+  const tm=performance.now()/260;
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){
+    const k0=y*PW+x,h=S[k0];let c;
+    if(h<w){const k=w>0?h/w:0;c=[20+40*k,60+90*k,140+90*k]}else{const t=w>=1?1:(h-w)/(1-w);c=landColor(.34+t*.66)}
+    const hx=S[y*PW+Math.min(x+2,PW-1)]-S[y*PW+Math.max(x-2,0)],hy=S[Math.min(y+2,PH-1)*PW+x]-S[Math.max(y-2,0)*PW+x];
+    const sh=1-(hx+hy)*6;
+    const lvl=Math.floor(h*14),line=lines&&(Math.floor(S[y*PW+Math.min(x+1,PW-1)]*14)!==lvl||Math.floor(S[Math.min(y+1,PH-1)*PW+x]*14)!==lvl);
+    const ww=SW[k0];if(ww>.002&&h>=w){const a=Math.min(.85,.35+ww*25),sh2=.85+.15*Math.sin(x*.21+y*.17+tm);c=[c[0]*(1-a)+40*a*sh2,c[1]*(1-a)+120*a*sh2,c[2]*(1-a)+235*a*sh2]}
+    const p=k0*4,m=line?.35:1;
+    d[p]=Math.max(0,Math.min(255,c[0]*sh*m));d[p+1]=Math.max(0,Math.min(255,c[1]*sh*m));d[p+2]=Math.max(0,Math.min(255,c[2]*sh*m));d[p+3]=255}
+  ctx.putImageData(img,0,0);
+}
+
+
+function step(){
+  let any=false;
+  if(tool==='rain'&&hover){const[cx,cy]=hover,R=+$('bs').value/CELL*1.2;
+    for(let k=0;k<40;k++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*R,x=Math.round(cx+Math.cos(a)*d),y=Math.round(cy+Math.sin(a)*d);if(x>=0&&y>=0&&x<GW&&y<GH)Wt[y*GW+x]+=.0025}any=true}
+  Wn.set(Wt);
+  const sea=wl(),ero=$('ero').checked;let moved=false;
+  for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=y*GW+x,w0=Wt[i];if(w0<=1e-5)continue;any=true;
+    const s0=H[i]+w0;let tot=0;const nb=[i-1,i+1,i-GW,i+GW],df=[0,0,0,0];
+    for(let k=0;k<4;k++){const dd=s0-(H[nb[k]]+Wt[nb[k]]);if(dd>0){df[k]=dd;tot+=dd}}
+    if(tot<=0)continue;const mv=Math.min(w0,tot*.5)*.9;
+    for(let k=0;k<4;k++)if(df[k]){const q=mv*df[k]/tot;Wn[i]-=q;Wn[nb[k]]+=q;
+      if(ero&&q>2e-4){const sl=H[i]-H[nb[k]];if(sl>0){const e=Math.min(sl*.25,q*sl*1.4);H[i]-=e;H[nb[k]]+=e;moved=true}}}}
+  for(let i=0;i<Wn.length;i++){let v=Wn[i]*.99997;const x=i%GW,y=(i/GW)|0;if(x===0||y===0||x===GW-1||y===GH-1||H[i]<sea)v*=.6;Wt[i]=v<1e-5?0:v}
+  if(moved)terrainDirty=true;
+  return any;
+}
+function loop(){let any=false;for(let k=0;k<3;k++)any=step()||any;if(any)draw();requestAnimationFrame(loop)}
+function snapshot(){undo.push(H.slice());if(undo.length>40)undo.shift();redo=[]}
+function preset(n){
+  snapshot();Wt.fill(0);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const u=x/GW,v=y/GH;let h=.2;
+    if(n==='mount')h=.15+.8*Math.exp(-((u-.5)**2+(v-.5)**2)/.035);
+    if(n==='islands')h=.12+.55*Math.exp(-((u-.28)**2+(v-.35)**2)/.012)+.5*Math.exp(-((u-.7)**2+(v-.62)**2)/.018)+.35*Math.exp(-((u-.6)**2+(v-.22)**2)/.006);
+    if(n==='valley')h=.25+.7*Math.abs(u-.5)*1.6-.1*Math.sin(v*6)*(1-Math.abs(u-.5)*2);
+    H[y*GW+x]=Math.max(0,Math.min(1,h+(Math.sin(x*.37)+Math.cos(y*.41))*.005));
+  }
+  draw();
+}
+
+function brush(cx,cy,mode){
+  const r=+$('bs').value/CELL,s=+$('st').value*.004;
+  const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(GW-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(GH-1,Math.ceil(cy+r));
+  const src=mode==='smooth'?H.slice():null;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dist=Math.hypot(x-cx,y-cy);if(dist>r)continue;
+    const f=(1-dist/r)**2,i=y*GW+x;
+    if(mode==='add')H[i]=Math.min(1,H[i]+s*f);
+    else if(mode==='dig')H[i]=Math.max(0,H[i]-s*f);
+    else{let sum=0,n=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<GW&&yy<GH){sum+=src[yy*GW+xx];n++}}H[i]+=(sum/n-H[i])*f*.5}
+  }
+}
+
+let down=false,mode='add',raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*GW,(e.clientY-r.top)/r.height*GH]}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerleave',()=>hover=null);
+cv.addEventListener('pointerdown',e=>{if(tool==='rain'){hover=pos(e);return}down=true;cv.setPointerCapture(e.pointerId);snapshot();mode=(e.button===2||e.shiftKey)?'dig':tool;const[x,y]=pos(e);brush(x,y,mode);draw()});
+cv.addEventListener('pointermove',e=>{if(tool==='rain'){hover=pos(e);return}if(!down)return;const[x,y]=pos(e);brush(x,y,mode);req()});
+cv.addEventListener('pointerup',e=>{down=false;if(e.pointerType==='touch')hover=null});cv.addEventListener('pointercancel',()=>down=false);
+
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.t;document.querySelectorAll('[data-t]').forEach(o=>o.setAttribute('aria-pressed',o===b))}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>preset(b.dataset.p)));
+$('undo').addEventListener('click',()=>{if(!undo.length)return;redo.push(H.slice());H=undo.pop();draw()});
+$('redo').addEventListener('click',()=>{if(!redo.length)return;undo.push(H.slice());H=redo.pop();draw()});
+[['bs','bsO',''],['st','stO',''],['wl','wlO','%']].forEach(([i,o,u])=>$(i).addEventListener('input',()=>{$(o).textContent=$(i).value+u;if(i==='wl')draw()}));
+$('cl').addEventListener('change',draw);
+$('drain').addEventListener('click',()=>{Wt.fill(0);draw()});
+$('rain').addEventListener('change',e=>rainOn=e.target.checked);
+setInterval(()=>{if(!rainOn)return;const w=$('wl');if(+w.value<90){w.value=+w.value+1;$('wlO').textContent=w.value+'%';draw()}else{rainOn=false;$('rain').checked=false}},600);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}});
+
+function enter(name){$('login').classList.add('hide');$('sim').classList.remove('hide');$('hello').textContent='Olá, '+name;draw()}
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();const u=$('user').value.trim(),p=$('pass').value;
+  if(!u||!p){$('err').textContent='Preencha usuário e senha.';return}
+  $('err').textContent='';$('pass').value='';
+  try{sessionStorage.setItem('arsb-user',u)}catch(_){}
+  enter(u);
+});
+['user','pass'].forEach(i=>$(i).addEventListener('input',()=>$('err').textContent=''));
+$('out').addEventListener('click',()=>{try{sessionStorage.removeItem('arsb-user')}catch(_){}$('sim').classList.add('hide');$('login').classList.remove('hide');$('user').focus()});
+
+preset('islands');undo=[];requestAnimationFrame(loop);
+try{const u=sessionStorage.getItem('arsb-user');if(u)enter(u)}catch(_){}
+}
+</script>
+</body>
+</html>

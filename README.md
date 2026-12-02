@@ -65,6 +65,19 @@ As medidas seguem o modelo de referência do *Guia para a Sandbox* do Serviço G
 
 O SARndbox foi criado por Oliver Kreylos, da UC Davis (Universidade da Califórnia em Davis), como parte de um projeto de ensino de ciências da terra. Este repositório documenta a **minha montagem e configuração**, não o software em si.
 
+## Simulador no navegador
+
+A pasta [`simulador/`](simulador/) tem uma versão da sandbox que roda só no navegador, sem Kinect e sem projetor, feita para demonstrar o funcionamento:
+
+- tela de login (a mesma ideia do painel de 2022)
+- areia moldada com o mouse: elevar, cavar e alisar
+- mapa de cores por altitude e curvas de nível, como o projetor desenha
+- **chuva** onde o cursor passa, como a mão acima do Kinect: a água escorre, empoça nos buracos e transborda
+- **erosão**: chuva constante arrasta areia e cava o terreno
+- nível do mar ajustável, relevos prontos e desfazer/refazer
+
+Para usar, baixe a pasta e abra o `index.html` no navegador. O login é demonstrativo: qualquer usuário e senha entram.
+
 ## Próximo passo: painel de operação
 
 Operar a sandbox hoje exige terminal e `sudo`, o que trava professores e monitores. A ideia é um **painel web local**, aberto em tela cheia quando a máquina liga, com botões para:
