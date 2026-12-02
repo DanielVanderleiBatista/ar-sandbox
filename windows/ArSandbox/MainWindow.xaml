@@ -70,8 +70,8 @@
           <TextBlock Text="Ferramenta" FontWeight="SemiBold" Margin="0,10,0,6"/>
           <WrapPanel>
             <ToggleButton x:Name="TElevar" Content="Elevar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click" IsChecked="True"/>
-            <ToggleButton x:Name="TCavar" Content="Cavar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
-            <ToggleButton x:Name="TAlisar" Content="Alisar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
+            <ToggleButton x:Name="TCavar" Content="Escavar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
+            <ToggleButton x:Name="TAlisar" Content="Planar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
             <ToggleButton x:Name="TChuva" Content="Chuva" Width="246" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
           </WrapPanel>
           <TextBlock Margin="0,6,0,4"><Run Text="Tamanho da mão: " FontWeight="SemiBold"/><Run x:Name="MaoTxt"/></TextBlock>
@@ -104,7 +104,7 @@
                MouseDown="Area_MouseDown" MouseMove="Area_MouseMove" MouseUp="Area_MouseUp" MouseLeave="Area_MouseLeave"/>
         <TextBlock x:Name="PreviaVazia" Text="A prévia aparece aqui quando a projeção começar." Foreground="#CCC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         <TextBlock x:Name="Dica" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" TextAlignment="Center" TextWrapping="Wrap" Margin="12,0,12,6" Foreground="#DDD" FontSize="12"
-                   Text="Arraste para moldar. Botão direito cava. Com Chuva, passe o cursor sobre a areia."/>
+                   Text="Arraste para moldar. Botão direito escava. Com Chuva, passe o cursor sobre a areia."/>
       </Grid>
     </Border>
   </DockPanel>
