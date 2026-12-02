@@ -70,7 +70,7 @@ O SARndbox foi criado por Oliver Kreylos, da UC Davis (Universidade da Califórn
 A pasta [`simulador/`](simulador/) tem uma versão da sandbox que roda só no navegador, sem Kinect e sem projetor, feita para demonstrar o funcionamento:
 
 - tela de login (a mesma ideia do painel de 2022)
-- areia moldada com o mouse: elevar, cavar e alisar
+- areia moldada com o mouse: elevar, escavar e planar
 - mapa de cores por altitude e curvas de nível, como o projetor desenha
 - **chuva** onde o cursor passa, como a mão acima do Kinect: a água escorre, empoça nos buracos e transborda
 - **erosão**: chuva constante arrasta areia e cava o terreno
