@@ -17,6 +17,8 @@ namespace ArSandbox.Render
         public int Smoothing { get; set; } = 5;
 
         private readonly float[] _height;     // 0..1 suavizado
+        private readonly float[] _tmp;
+        public int BlurRadius { get; set; } = 3;
         private readonly float[][] _history;
         private int _histPos, _histCount;
 
@@ -31,6 +33,7 @@ namespace ArSandbox.Render
             Width = width;
             Height = height;
             _height = new float[width * height];
+            _tmp = new float[width * height];
             _history = new float[10][];
             for (int i = 0; i < _history.Length; i++) _history[i] = new float[width * height];
         }
@@ -59,6 +62,40 @@ namespace ArSandbox.Render
                 for (int k = 1; k <= use; k++)
                     sum += _history[(_histPos - k + _history.Length) % _history.Length][i];
                 _height[i] = sum / use;
+            }
+
+            Blur();
+        }
+
+        /// <summary>Média de vizinhos (horizontal e vertical) para tirar o serrilhado das curvas.</summary>
+        private void Blur()
+        {
+            int r = BlurRadius;
+            if (r <= 0) return;
+            for (int y = 0; y < Height; y++)
+            {
+                int row = y * Width;
+                float sum = 0; int n = 0;
+                for (int x = 0; x <= r && x < Width; x++) { sum += _height[row + x]; n++; }
+                for (int x = 0; x < Width; x++)
+                {
+                    _tmp[row + x] = sum / n;
+                    int add = x + r + 1, rem = x - r;
+                    if (add < Width) { sum += _height[row + add]; n++; }
+                    if (rem >= 0) { sum -= _height[row + rem]; n--; }
+                }
+            }
+            for (int x = 0; x < Width; x++)
+            {
+                float sum = 0; int n = 0;
+                for (int y = 0; y <= r && y < Height; y++) { sum += _tmp[y * Width + x]; n++; }
+                for (int y = 0; y < Height; y++)
+                {
+                    _height[y * Width + x] = sum / n;
+                    int add = y + r + 1, rem = y - r;
+                    if (add < Height) { sum += _tmp[add * Width + x]; n++; }
+                    if (rem >= 0) { sum -= _tmp[rem * Width + x]; n--; }
+                }
             }
         }
 
