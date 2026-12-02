@@ -78,6 +78,10 @@ A pasta [`simulador/`](simulador/) tem uma versão da sandbox que roda só no na
 
 Para usar, baixe a pasta e abra o `index.html` no navegador. O login é demonstrativo: qualquer usuário e senha entram.
 
+## Versão para Windows (em desenvolvimento)
+
+A pasta [`windows/`](windows/) tem uma versão nativa em C# que lê o Kinect direto no Windows, sem Linux nem Vrui, com login, painel de controle e projeção em tela cheia. Veja o [README da versão Windows](windows/README.md).
+
 ## Próximo passo: painel de operação
 
 Operar a sandbox hoje exige terminal e `sudo`, o que trava professores e monitores. A ideia é um **painel web local**, aberto em tela cheia quando a máquina liga, com botões para:
