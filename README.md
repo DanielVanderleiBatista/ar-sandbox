@@ -52,7 +52,7 @@ O Kinect fica acima da caixa medindo a distância até cada ponto da areia. O SA
 | Projetor Epson | Projeta o mapa sobre a areia |
 | Estrutura de 2 metros de altura | Segura projetor e Kinect alinhados acima da caixa, com o Kinect no meio da caixa logo abaixo do projetor |
 | Caixa de areia de 1,00 x 0,75 x 0,20 m, a ~1 m do chão | Área de trabalho dos alunos |
-| Areia fina  | levemente úmida ela segura a forma das montanhas |
+| Areia fina  | levemente úmida ela segura a forma das montanhas|
 
 As medidas seguem o modelo de referência do *Guia para a Sandbox* do Serviço Geológico do Brasil (SGB/CPRM, 2020), usado como base na montagem.
 
