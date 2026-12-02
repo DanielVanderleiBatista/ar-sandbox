@@ -9,11 +9,13 @@
       <ColumnDefinition/>
     </Grid.ColumnDefinitions>
 
-    <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30">
+    <Viewbox Grid.Column="0" StretchDirection="DownOnly" Margin="30">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
       <TextBlock Text="Construa o futuro" FontSize="34" FontWeight="Bold" Foreground="{StaticResource Texto}" HorizontalAlignment="Center"/>
       <TextBlock Text="Modelando o conhecimento!" FontSize="34" FontWeight="Bold" Foreground="{StaticResource Texto}" HorizontalAlignment="Center"/>
       <TextBlock Text="Caixa de areia de realidade aumentada" FontSize="16" Foreground="{StaticResource Texto}" Margin="0,16,0,0" HorizontalAlignment="Center"/>
     </StackPanel>
+    </Viewbox>
 
     <Border Grid.Column="1" Width="340" VerticalAlignment="Center" Background="{StaticResource Azul}" CornerRadius="20" Padding="30">
       <Border.Effect>
