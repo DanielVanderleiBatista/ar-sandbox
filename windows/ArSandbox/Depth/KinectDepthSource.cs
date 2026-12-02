@@ -1,14 +1,14 @@
 using System;
-#if KINECT
-using System.Linq;
-using Microsoft.Kinect;
-#endif
+using System.Collections;
+using System.Reflection;
+using System.Threading;
 
 namespace ArSandbox.Depth
 {
     /// <summary>
-    /// Kinect do Xbox 360 (v1) pelo Kinect for Windows SDK 1.8.
-    /// Só é compilado com o SDK instalado; sem ele, avisa como instalar.
+    /// Kinect do Xbox 360 (v1). Carrega o Microsoft.Kinect do driver instalado no Windows
+    /// (Kinect for Windows Runtime ou SDK 1.8) na hora de usar, então o programa
+    /// compila e instala sem precisar do SDK.
     /// </summary>
     public class KinectDepthSource : IDepthSource
     {
@@ -17,59 +17,96 @@ namespace ArSandbox.Depth
         public string Name => "Kinect";
         public event Action<ushort[]> FrameReady;
 
-#if KINECT
-        private KinectSensor _sensor;
-        private DepthImagePixel[] _pixels;
+        private const string AssemblyName =
+            "Microsoft.Kinect, Version=1.8.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35";
 
-        public static bool IsAvailable => true;
+        public const string DriverUrl = "https://www.microsoft.com/en-us/download/details.aspx?id=40277";
+
+        private dynamic _sensor;
+        private Thread _thread;
+        private volatile bool _running;
+
+        /// <summary>True se o driver do Kinect (Runtime 1.8) está instalado nesta máquina.</summary>
+        public static bool IsAvailable
+        {
+            get
+            {
+                try { Assembly.Load(AssemblyName); return true; }
+                catch { return false; }
+            }
+        }
 
         public void Start()
         {
-            _sensor = KinectSensor.KinectSensors.FirstOrDefault(s => s.Status == KinectStatus.Connected);
+            Assembly asm;
+            try { asm = Assembly.Load(AssemblyName); }
+            catch
+            {
+                throw new InvalidOperationException(
+                    "Driver do Kinect não encontrado. Instale o Kinect for Windows Runtime 1.8 e tente de novo.");
+            }
+
+            var sensorType = asm.GetType("Microsoft.Kinect.KinectSensor");
+            var all = (IEnumerable)sensorType.GetProperty("KinectSensors").GetValue(null);
+            foreach (dynamic s in all)
+            {
+                if (s.Status.ToString() == "Connected") { _sensor = s; break; }
+            }
             if (_sensor == null)
                 throw new InvalidOperationException("Nenhum Kinect conectado. Confira o USB e a fonte do Kinect.");
 
-            _sensor.DepthStream.Enable(DepthImageFormat.Resolution640x480Fps30);
-            _pixels = new DepthImagePixel[_sensor.DepthStream.FramePixelDataLength];
-            _sensor.DepthFrameReady += OnDepthFrame;
+            var formatType = asm.GetType("Microsoft.Kinect.DepthImageFormat");
+            dynamic format = Enum.Parse(formatType, "Resolution640x480Fps30");
+            _sensor.DepthStream.Enable(format);
             _sensor.Start();
+
+            _running = true;
+            _thread = new Thread(ReadLoop) { IsBackground = true, Name = "Kinect" };
+            _thread.Start();
         }
 
-        private void OnDepthFrame(object sender, DepthImageFrameReadyEventArgs e)
+        private void ReadLoop()
         {
-            using (var f = e.OpenDepthImageFrame())
+            var raw = new short[Width * Height];
+            while (_running)
             {
-                if (f == null) return;
-                f.CopyDepthImagePixelDataTo(_pixels);
-                var frame = new ushort[_pixels.Length];
-                for (int i = 0; i < _pixels.Length; i++)
+                try
                 {
-                    var p = _pixels[i];
-                    frame[i] = p.IsKnownDepth ? (ushort)p.Depth : (ushort)0;
+                    dynamic frame = _sensor.DepthStream.OpenNextFrame(100);
+                    if (frame == null) continue;
+                    using (frame)
+                    {
+                        frame.CopyPixelDataTo(raw);
+                    }
+
+                    var mm = new ushort[raw.Length];
+                    for (int i = 0; i < raw.Length; i++)
+                    {
+                        // Os 3 bits mais baixos são o índice de jogador; o resto é a distância em mm
+                        int d = (ushort)raw[i] >> 3;
+                        mm[i] = d >= 400 && d <= 4000 ? (ushort)d : (ushort)0;
+                    }
+                    FrameReady?.Invoke(mm);
                 }
-                FrameReady?.Invoke(frame);
+                catch
+                {
+                    if (!_running) break;
+                    Thread.Sleep(50);
+                }
             }
         }
 
         public void Stop()
         {
-            if (_sensor == null) return;
-            _sensor.DepthFrameReady -= OnDepthFrame;
-            if (_sensor.IsRunning) _sensor.Stop();
-            _sensor = null;
+            _running = false;
+            _thread?.Join(500);
+            _thread = null;
+            if (_sensor != null)
+            {
+                try { _sensor.Stop(); } catch { }
+                _sensor = null;
+            }
         }
-#else
-        public static bool IsAvailable => false;
-
-        public void Start()
-        {
-            throw new InvalidOperationException(
-                "Este programa foi compilado sem o Kinect for Windows SDK 1.8. " +
-                "Instale o SDK 1.8 e compile de novo para usar o sensor.");
-        }
-
-        public void Stop() { }
-#endif
 
         public void Dispose() => Stop();
     }

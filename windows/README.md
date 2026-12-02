@@ -11,12 +11,20 @@ Versão nativa da caixa de areia para Windows, escrita do zero em C# (WPF, .NET 
 | 1 | Login, leitura do Kinect (ou modo simulado), cores por altitude, curvas de nível e projeção em tela cheia | ✅ código pronto, falta testar no Kinect |
 | 2 | Chuva com a mão, água escorrendo e erosão (como no [simulador](../simulador/)) | Planejada |
 | 3 | Assistente de calibração: cantos da caixa e alinhamento com o projetor | Planejada |
-| 4 | Instalador `.exe` com atalho e início automático | Planejada |
+| 4 | Instalador `.exe` com atalho, gerado automaticamente pelo GitHub Actions | ✅ pronto |
+
+## Instalar (para quem só vai usar)
+
+1. Baixe o **ArSandbox-Setup.exe** na aba **Releases** do repositório (ou em **Actions → Instalador Windows → Artifacts**).
+2. Dê dois cliques e siga o instalador. Ele cria o atalho **AR Sandbox** na área de trabalho.
+3. Para usar o sensor, instale o driver [Kinect for Windows Runtime 1.8](https://www.microsoft.com/en-us/download/details.aspx?id=40277). O instalador oferece abrir essa página no final.
+
+Não precisa de .NET SDK, Prompt de Comando nem do SDK do Kinect. O app usa o .NET Framework 4.8, que já vem no Windows 10 e 11.
 
 ## Requisitos para usar com o Kinect
 
 1. Kinect do Xbox 360 com a fonte/adaptador USB.
-2. [Kinect for Windows SDK 1.8](https://www.microsoft.com/en-us/download/details.aspx?id=40278) instalado. Ele traz o driver.
+2. Driver [Kinect for Windows Runtime 1.8](https://www.microsoft.com/en-us/download/details.aspx?id=40277) (ou o SDK 1.8, que já inclui o driver).
 3. Projetor ligado como segundo monitor (modo "Estender" no Windows).
 
 Sem o Kinect, o app roda em **modo Simulado**, com um relevo de ilhas se mexendo devagar.
@@ -31,7 +39,7 @@ dotnet build -c Release
 bin\Release\net48\ArSandbox.exe
 ```
 
-Se o Kinect SDK 1.8 estiver instalado, o suporte ao sensor entra na compilação automaticamente. Sem ele, só o modo Simulado fica disponível.
+O SDK do Kinect não é necessário para compilar: o app carrega o driver do Kinect na hora de usar.
 
 ## Como usar
 

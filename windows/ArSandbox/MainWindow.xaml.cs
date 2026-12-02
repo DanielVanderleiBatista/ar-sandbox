@@ -40,7 +40,7 @@ namespace ArSandbox
             Curvas.IsChecked = settings.ContourLines;
 
             if (!KinectDepthSource.IsAvailable)
-                Status.Text = "Kinect SDK 1.8 não encontrado na compilação. O modo Simulado funciona normalmente.";
+                Status.Text = "Driver do Kinect não instalado nesta máquina. O modo Simulado funciona normalmente. Para usar o sensor, instale o Kinect for Windows Runtime 1.8.";
 
             _loading = false;
             AtualizarTextos();

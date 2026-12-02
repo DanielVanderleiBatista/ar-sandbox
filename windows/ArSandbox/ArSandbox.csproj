@@ -10,7 +10,8 @@
     <AssemblyName>ArSandbox</AssemblyName>
     <Version>0.1.0</Version>
     <PlatformTarget>x64</PlatformTarget>
-    <KinectSdkDll>$(ProgramFiles)\Microsoft SDKs\Kinect\v1.8\Assemblies\Microsoft.Kinect.dll</KinectSdkDll>
+    <Product>AR Sandbox</Product>
+    <Authors>Daniel Vanderlei Batista</Authors>
   </PropertyGroup>
 
   <!-- Permite compilar sem o .NET Framework Developer Pack instalado -->
@@ -18,14 +19,9 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
-  <!-- Kinect SDK 1.8: se estiver instalado, o suporte ao sensor é compilado -->
-  <PropertyGroup Condition="Exists('$(KinectSdkDll)')">
-    <DefineConstants>$(DefineConstants);KINECT</DefineConstants>
-  </PropertyGroup>
-  <ItemGroup Condition="Exists('$(KinectSdkDll)')">
-    <Reference Include="Microsoft.Kinect">
-      <HintPath>$(KinectSdkDll)</HintPath>
-    </Reference>
+  <!-- "dynamic" usado para falar com o driver do Kinect sem depender do SDK na compilação -->
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
   </ItemGroup>
 
 </Project>
