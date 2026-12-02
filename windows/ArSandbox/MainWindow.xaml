@@ -71,7 +71,7 @@
             <ToggleButton x:Name="TElevar" Content="Elevar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click" IsChecked="True"/>
             <ToggleButton x:Name="TCavar" Content="Cavar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
             <ToggleButton x:Name="TAlisar" Content="Alisar" Width="80" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
-            <ToggleButton x:Name="TChuva" Content="Chuva" Width="252" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
+            <ToggleButton x:Name="TChuva" Content="Chuva" Width="246" Style="{StaticResource Ferramenta}" Click="Ferramenta_Click"/>
           </WrapPanel>
           <TextBlock Margin="0,6,0,4"><Run Text="Tamanho da mão: " FontWeight="SemiBold"/><Run x:Name="MaoTxt"/></TextBlock>
           <Slider x:Name="Mao" Minimum="4" Maximum="40" Value="14" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Ajuste_Changed"/>
