@@ -19,7 +19,6 @@ Versão nativa da caixa de areia para Windows, escrita do zero em C# (WPF, .NET 
 2. Dê dois cliques e siga o instalador. Ele cria o atalho **AR Sandbox** na área de trabalho.
 3. Para usar o sensor, instale o driver [Kinect for Windows Runtime 1.8](https://www.microsoft.com/en-us/download/details.aspx?id=40277). O instalador oferece abrir essa página no final.
 
-Não precisa de .NET SDK, Prompt de Comando nem do SDK do Kinect. O app usa o .NET Framework 4.8, que já vem no Windows 10 e 11.
 
 ## Requisitos para usar com o Kinect
 
