@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>ArSandbox</RootNamespace>
     <AssemblyName>ArSandbox</AssemblyName>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <PlatformTarget>x64</PlatformTarget>
     <Product>AR Sandbox</Product>
     <Authors>Daniel Vanderlei Batista</Authors>

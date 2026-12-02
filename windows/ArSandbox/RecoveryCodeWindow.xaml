@@ -1,0 +1,19 @@
+<Window x:Class="ArSandbox.RecoveryCodeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Código de recuperação" Width="460" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="{StaticResource Fundo}">
+  <StackPanel Margin="24">
+    <TextBlock Text="Anote seu código de recuperação" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Texto}"/>
+    <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource Texto}"
+               Text="Se esquecer a senha, é com este código que você cria uma nova. Ele aparece só agora: anote em papel ou guarde num lugar seguro."/>
+    <Border Background="White" BorderBrush="#0066CC" BorderThickness="2" CornerRadius="10" Margin="0,16,0,0" Padding="12">
+      <TextBox x:Name="Codigo" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+               FontFamily="Consolas" FontSize="30" FontWeight="Bold" HorizontalContentAlignment="Center" Foreground="#0066CC"/>
+    </Border>
+    <Button Content="Copiar código" Click="Copiar_Click" Margin="0,10,0,0" Padding="6" HorizontalAlignment="Center" Width="160"/>
+    <CheckBox x:Name="Anotei" Content="Anotei o código em lugar seguro" Margin="0,16,0,0" Checked="Anotei_Changed" Unchecked="Anotei_Changed"/>
+    <Button x:Name="Continuar" Content="Continuar" IsEnabled="False" Click="Continuar_Click" Margin="0,14,0,0" Padding="10"
+            FontWeight="Bold" Foreground="White" Background="{StaticResource Azul}" BorderThickness="0"/>
+  </StackPanel>
+</Window>

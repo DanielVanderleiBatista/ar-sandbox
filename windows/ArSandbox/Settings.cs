@@ -15,6 +15,8 @@ namespace ArSandbox
         public string User = "";
         public string PasswordSalt = "";
         public string PasswordHash = "";
+        public string RecoverySalt = "";
+        public string RecoveryHash = "";
 
         public string Source = "Simulado";      // Simulado ou Kinect
         public int ProjectorScreen = 1;          // índice do monitor do projetor
@@ -23,6 +25,8 @@ namespace ArSandbox
         public double WaterLevel = 0.30;         // 0..1
         public bool ContourLines = true;
         public int Smoothing = 5;                // quadros usados na média
+
+        public bool HasRecovery => RecoveryHash.Length > 0;
 
         public bool HasUser => User.Length > 0 && PasswordHash.Length > 0;
 
@@ -49,6 +53,8 @@ namespace ArSandbox
             s.User = Get("User", "");
             s.PasswordSalt = Get("PasswordSalt", "");
             s.PasswordHash = Get("PasswordHash", "");
+            s.RecoverySalt = Get("RecoverySalt", "");
+            s.RecoveryHash = Get("RecoveryHash", "");
             s.Source = Get("Source", s.Source);
             int.TryParse(Get("ProjectorScreen", "1"), out s.ProjectorScreen);
             int.TryParse(Get("FloorMm", "1100"), out s.FloorMm);
@@ -68,6 +74,8 @@ namespace ArSandbox
                 "User=" + User,
                 "PasswordSalt=" + PasswordSalt,
                 "PasswordHash=" + PasswordHash,
+                "RecoverySalt=" + RecoverySalt,
+                "RecoveryHash=" + RecoveryHash,
                 "Source=" + Source,
                 "ProjectorScreen=" + ProjectorScreen,
                 "FloorMm=" + FloorMm,
@@ -77,6 +85,39 @@ namespace ArSandbox
                 "Smoothing=" + Smoothing
             });
         }
+
+        /// <summary>Troca só a senha, mantendo o usuário.</summary>
+        public void SetPassword(string password) => SetUser(User, password);
+
+        /// <summary>Gera um código de recuperação novo (ex.: K7QM-4R2X), guarda só o hash e devolve o código para mostrar uma vez.</summary>
+        public string NewRecoveryCode()
+        {
+            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0/O e 1/I para não confundir
+            var bytes = new byte[8];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+            var sb = new StringBuilder();
+            for (int i = 0; i < 8; i++)
+            {
+                if (i == 4) sb.Append('-');
+                sb.Append(chars[bytes[i] % chars.Length]);
+            }
+            string code = sb.ToString();
+
+            var salt = new byte[16];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(salt);
+            RecoverySalt = Convert.ToBase64String(salt);
+            RecoveryHash = Hash(Normalize(code), salt);
+            return code;
+        }
+
+        public bool CheckRecovery(string code)
+        {
+            if (!HasRecovery) return false;
+            return Hash(Normalize(code), Convert.FromBase64String(RecoverySalt)) == RecoveryHash;
+        }
+
+        private static string Normalize(string code) =>
+            (code ?? "").Replace("-", "").Replace(" ", "").Trim().ToUpperInvariant();
 
         public void SetUser(string user, string password)
         {

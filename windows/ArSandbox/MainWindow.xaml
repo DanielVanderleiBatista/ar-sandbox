@@ -9,11 +9,27 @@
       <Setter Property="Height" Value="36"/>
       <Setter Property="Margin" Value="0,0,6,6"/>
       <Setter Property="Background" Value="White"/>
-      <Setter Property="BorderBrush" Value="#DDE3E8"/>
+      <Setter Property="BorderBrush" Value="#C9D2DA"/>
+      <Setter Property="Foreground" Value="#3A3E42"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="1" CornerRadius="8">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
       <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="BorderBrush" Value="#0066CC"/>
+        </Trigger>
         <Trigger Property="IsChecked" Value="True">
           <Setter Property="Background" Value="#0066CC"/>
           <Setter Property="Foreground" Value="White"/>
+          <Setter Property="BorderBrush" Value="#0066CC"/>
         </Trigger>
       </Style.Triggers>
     </Style>
@@ -86,7 +102,7 @@
         <Image x:Name="Previa" Stretch="Uniform" Cursor="Cross"
                MouseDown="Area_MouseDown" MouseMove="Area_MouseMove" MouseUp="Area_MouseUp" MouseLeave="Area_MouseLeave"/>
         <TextBlock x:Name="PreviaVazia" Text="A prévia aparece aqui quando a projeção começar." Foreground="#CCC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        <TextBlock x:Name="Dica" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6" Foreground="#DDD" FontSize="12"
+        <TextBlock x:Name="Dica" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" TextAlignment="Center" TextWrapping="Wrap" Margin="12,0,12,6" Foreground="#DDD" FontSize="12"
                    Text="Arraste para moldar. Botão direito cava. Com Chuva, passe o cursor sobre a areia."/>
       </Grid>
     </Border>

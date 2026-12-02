@@ -30,6 +30,9 @@
         <PasswordBox x:Name="Senha" FontSize="15" Padding="10" Background="#9C04313F" Foreground="Azure" BorderThickness="0" KeyDown="Senha_KeyDown"/>
         <TextBlock x:Name="Erro" Foreground="#FFE2E2" Margin="0,10,0,0" TextWrapping="Wrap"/>
         <Button Content="ENTRAR" Click="Entrar_Click" Margin="0,14,0,0" Padding="10" FontWeight="Bold" Foreground="#082542" Background="#F5F8F8" BorderThickness="0" Width="160" Cursor="Hand"/>
+        <TextBlock x:Name="Esqueci" HorizontalAlignment="Center" Margin="0,10,0,0">
+          <Hyperlink Foreground="White" Click="Esqueci_Click">Esqueci a senha</Hyperlink>
+        </TextBlock>
         <TextBlock x:Name="Dica" Foreground="#D6EBFF" FontSize="12" Margin="0,14,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
       </StackPanel>
     </Border>

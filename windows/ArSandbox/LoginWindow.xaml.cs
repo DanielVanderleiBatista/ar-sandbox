@@ -17,7 +17,21 @@ namespace ArSandbox
             Dica.Text = _settings.HasUser
                 ? "Entre com o usuário cadastrado nesta máquina."
                 : "Primeiro acesso: o usuário e a senha que você digitar agora viram o acesso desta máquina.";
+            Esqueci.Visibility = _settings.HasUser ? Visibility.Visible : Visibility.Collapsed;
+            if (_settings.HasUser) Usuario.Text = _settings.User;
             Usuario.Focus();
+        }
+
+        private void Esqueci_Click(object sender, RoutedEventArgs e)
+        {
+            var w = new ResetPasswordWindow(_settings) { Owner = this };
+            if (w.ShowDialog() == true)
+            {
+                Erro.Text = "";
+                Senha.Clear();
+                Dica.Text = "Senha trocada. Entre com a nova senha.";
+                Senha.Focus();
+            }
         }
 
         private void Senha_KeyDown(object sender, KeyEventArgs e)
@@ -39,13 +53,23 @@ namespace ArSandbox
             if (!_settings.HasUser)
             {
                 _settings.SetUser(user, pass);
+                string code = _settings.NewRecoveryCode();
                 _settings.Save();
+                new RecoveryCodeWindow(code) { Owner = this }.ShowDialog();
             }
             else if (!_settings.CheckUser(user, pass))
             {
                 Erro.Text = "Usuário ou senha incorretos.";
                 Senha.Clear();
                 return;
+            }
+
+            // Quem criou o login numa versão antiga ganha o código agora
+            if (!_settings.HasRecovery)
+            {
+                string code = _settings.NewRecoveryCode();
+                _settings.Save();
+                new RecoveryCodeWindow(code) { Owner = this }.ShowDialog();
             }
 
             var main = new MainWindow(_settings, user);

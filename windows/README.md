@@ -50,6 +50,19 @@ O SDK do Kinect não é necessário para compilar: o app carrega o driver do Kin
 
 As configurações ficam em `%AppData%\ArSandbox\config.ini`.
 
+## Esqueci a senha
+
+1. No primeiro acesso, o app mostra um **código de recuperação** (ex.: `K7QM-4R2X`). Anote em lugar seguro: ele aparece uma vez só.
+2. Na tela de login, clique em **Esqueci a senha**, digite o código e crie uma senha nova. O app gera um código novo, porque o antigo deixa de valer.
+
+**Perdeu o código também? (para o técnico)**
+
+O acesso fica salvo por usuário do Windows. Para voltar ao primeiro acesso, feche o app e apague o arquivo de configuração:
+
+1. Aperte `Windows + R`, digite `%AppData%\ArSandbox` e aperte Enter.
+2. Apague o arquivo `config.ini`.
+3. Abra o app de novo e crie o login. Os ajustes do painel voltam para o padrão.
+
 ## Estrutura
 
 ```
